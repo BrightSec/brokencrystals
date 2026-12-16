@@ -2,7 +2,7 @@
 # BUILD FOR LOCAL DEVELOPMENT
 ###################
 
-FROM node:18-alpine AS build
+FROM node:18-bookworm-slim AS build
 
 WORKDIR /usr/src/app
 
@@ -41,7 +41,9 @@ USER node
 # PRODUCTION
 ###################
 
-FROM node:18-alpine AS production
+FROM node:18-bookworm-slim AS production
+
+RUN apt-get update && apt-get install -y --no-install-recommends wget
 
 WORKDIR /usr/src/app
 
