@@ -472,7 +472,7 @@ Full configuration & usage examples can be found in our [demo project](https://g
 
 - **Open Database** - The index.html file includes a link to manifest URL, which returns the server's configuration, including a DB connection string.
     <details>
-      <summary>Example exposed database donnection string</summary>
+      <summary>Example exposed database connection string</summary>
 
       ```bash
       curl http://brokencrystals.com/api/config
