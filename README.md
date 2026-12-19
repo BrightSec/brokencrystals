@@ -28,29 +28,13 @@ To rebuild the app and restart the containers:
 docker compose --file=compose.local.yml up -d --build --force-recreate
 ```
 
-## Running tests by [SecTester](https://github.com/BrightSec/sectester-js/)
+## Running e2e tests
 
-In the path [`./test`](./test) you can find tests to run with Jest.
-
-First, you have to get a [Bright API key](https://docs.brightsec.com/docs/manage-your-personal-account#manage-your-personal-api-keys-authentication-tokens), navigate to your [`.env`](.env) file, and paste your Bright API key as the value of the `BRIGHT_TOKEN` variable:
-
-```text
-BRIGHT_TOKEN=<your_API_key_here>
-```
-
-Then, you can modify a URL to your instance of the application by setting the `SEC_TESTER_TARGET` environment variable in your [`.env`](.env) file:
-
-```text
-SEC_TESTER_TARGET=http://localhost:3000
-```
-
-Finally, you can start tests with SecTester against these endpoints as follows:
+The e2e tests in [`./test`](./test) run against a running instance of the application. Set `E2E_TARGET` to its URL (default `http://127.0.0.1:3000`) and start them:
 
 ```bash
-npm run test:e2e
+E2E_TARGET=http://localhost:3000 npm run test:e2e
 ```
-
-Full configuration & usage examples can be found in our [demo project](https://github.com/BrightSec/sectester-js-demo-broken-crystals);
 
 ## Vulnerabilities Overview
 
