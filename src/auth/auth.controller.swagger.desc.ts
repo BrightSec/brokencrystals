@@ -20,7 +20,7 @@ export const SWAGGER_DESC_LOGIN_WITH_JKU_JWT = `Authenticates user and returns a
 
 export const SWAGGER_DESC_VALIDATE_WITH_JKU_JWT = `Vulnerability case: Uses publicly available JSON to check if JWT is properly signed after the Header in JWT is set to point to our JSON and sign the JWT with our private key.`;
 
-export const SWAGGER_DESC_LOGIN_WITH_JWK_JWT = `Authenticates user and returns JWT token with HCA256. The key is configurable on server via JWT_SECRET_KEY env variable.`;
+export const SWAGGER_DESC_LOGIN_WITH_JWK_JWT = `Authenticates user and returns an RS256 JWT token with the signing key embedded in the jwk header.`;
 
 export const SWAGGER_DESC_VALIDATE_WITH_JWK_JWT = `Vulrenability case: JWK field JSON in Header has empty values and our private key to sign the JWT`;
 
