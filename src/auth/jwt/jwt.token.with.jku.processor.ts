@@ -4,6 +4,8 @@ import { HttpClientService } from '../../httpclient/httpclient.service';
 import { JwtTokenProcessor as JwtTokenProcessor } from './jwt.token.processor';
 
 export class JwtTokenWithJKUProcessor extends JwtTokenProcessor {
+  static readonly #KID = 'sig-1645503536';
+
   constructor(
     private key: string,
     private httpClient: HttpClientService,
@@ -18,8 +20,12 @@ export class JwtTokenWithJKUProcessor extends JwtTokenProcessor {
 
     const url = header.jku;
     this.log.debug(`Calling jwk url: ${url}`);
-    const jwkRes: jose.JWK = await this.httpClient.loadJSON(url);
-    const keyLike = await jose.importJWK(jwkRes);
+    const body = await this.httpClient.loadJSON<
+      { keys?: jose.JWK[] } & jose.JWK
+    >(url);
+    const keys = Array.isArray(body.keys) ? body.keys : [body];
+    const jwk = keys.find((k) => k.kid === header.kid) ?? keys[0];
+    const keyLike = await jose.importJWK(jwk, header.alg);
     const verifyRes = await jose.jwtVerify(token, keyLike);
     if (verifyRes) {
       return payload;
@@ -34,6 +40,7 @@ export class JwtTokenWithJKUProcessor extends JwtTokenProcessor {
       .setProtectedHeader({
         typ: 'JWT',
         alg: 'RS256',
+        kid: JwtTokenWithJKUProcessor.#KID,
         jku: this.jkuUrl
       })
       .sign(pkcs8);
