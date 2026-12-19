@@ -131,6 +131,7 @@ Full configuration & usage examples can be found in our [demo project](https://g
     </details>
 
   - Different form for an authenticated and unauthenticated user - the _Add testimonial_ form can be used for testing. The forms are only available to authenticated users.
+  - Weak anti-CSRF token - `GET /api/auth/simple-csrf-flow` returns a token made from a 64-bit HMAC key (`crypto.generateKeySync('hmac', { length: 64 })`). A key under 128 bits is considered breakable.
 
 - **Cross-Site Scripting (XSS)** -
 
