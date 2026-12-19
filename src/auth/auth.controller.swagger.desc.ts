@@ -16,7 +16,7 @@ export const SWAGGER_DESC_REQUEST_WITH_SIMPLE_CSRF_TOKEN = `Returns Simple CSRF 
 export const SWAGGER_DESC_VALIDATE_WITH_WEAK_KEY_JWT = `Validates the JWT header and return secret if the header is valid. The token validation is done using algorithm in header and key
     that is configured in JWT_SECRET_KEY env variable. In case of None algorithm ignores the signature.`;
 
-export const SWAGGER_DESC_LOGIN_WITH_JKU_JWT = `Authenticates user and returns JWT token with HCA256. The key is configurable on server via the JWT_SECRET_KEY env variable.`;
+export const SWAGGER_DESC_LOGIN_WITH_JKU_JWT = `Authenticates user and returns an RS256 JWT token with a jku header pointing to the server's JWK Set.`;
 
 export const SWAGGER_DESC_VALIDATE_WITH_JKU_JWT = `Vulnerability case: Uses publicly available JSON to check if JWT is properly signed after the Header in JWT is set to point to our JSON and sign the JWT with our private key.`;
 
