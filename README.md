@@ -1213,6 +1213,7 @@ Full configuration & usage examples can be found in our [demo project](https://g
      Execution Time: `2.647s`
 
 </details>
+
 - **Email Injection** - The `/api/email/sendSupportEmail` is vulnerable to email injection by supplying tempered recipients.
   To exploit the EP you can dispatch a request as such `/api/email/sendSupportEmail?name=Bob&to=username%40email.com%0aCc:%20bob@domain.com&subject=Help%20Request&content=I%20would%20like%20to%20request%20help%20regarding`.
   This will lead to the sending of a mail to both `username@email.com` and `bob@domain.com` (as the Cc).
