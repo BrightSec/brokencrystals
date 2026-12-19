@@ -66,6 +66,12 @@ export class AuthService {
         'utf8'
       )
     );
+    const x5cCertificate = fs.readFileSync(
+      this.configService.get<string>(
+        AuthModuleConfigProperties.ENV_X5C_CERTIFICATE_LOCATION
+      ),
+      'utf8'
+    );
     const jkuUrl = this.configService.get<string>(
       AuthModuleConfigProperties.ENV_JKU_URL
     );
@@ -99,7 +105,7 @@ export class AuthService {
     );
     this.processors.set(
       JwtProcessorType.X5C,
-      new JwtTokenWithX5CKeyProcessor(jwkPrivateKey)
+      new JwtTokenWithX5CKeyProcessor(jwkPrivateKey, x5cCertificate)
     );
     this.processors.set(
       JwtProcessorType.X5U,
