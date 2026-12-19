@@ -5,11 +5,18 @@ import { HttpClientService } from '../httpclient/httpclient.service';
 import { KeyCloakService } from '../keycloak/keycloak.service';
 import { AuthService } from './auth.service';
 
-jest.mock('fs', () => ({
-  readFileSync: jest.fn((path: string) =>
-    path.toLowerCase().includes('json') ? '{}' : 'mocked-key-content'
-  )
-}));
+jest.mock('fs', () => {
+  const actual = jest.requireActual('fs');
+  return {
+    readFileSync: jest.fn((path: string) =>
+      path.includes('CERTIFICATE')
+        ? actual.readFileSync('config/keys/x509.crt', 'utf8')
+        : path.toLowerCase().includes('json')
+          ? '{}'
+          : 'mocked-key-content'
+    )
+  };
+});
 
 jest.mock('@mikro-orm/core', () => ({
   EntityManager: jest.fn().mockImplementation(() => ({

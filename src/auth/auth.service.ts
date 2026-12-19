@@ -69,7 +69,7 @@ export class AuthService {
     const x5cCertificate = fs.readFileSync(
       this.configService.get<string>(
         AuthModuleConfigProperties.ENV_X5C_CERTIFICATE_LOCATION
-      ),
+      ) ?? 'config/keys/x509.crt',
       'utf8'
     );
     const jkuUrl = this.configService.get<string>(
