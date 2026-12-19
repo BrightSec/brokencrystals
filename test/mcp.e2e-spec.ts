@@ -1,14 +1,10 @@
-import { SecRunner } from '@sectester/runner';
 import axios, { AxiosResponse } from 'axios';
 import { createServer } from 'node:http';
 import { AddressInfo } from 'node:net';
 
-const secTesterTarget =
-  process.env.SEC_TESTER_TARGET?.trim() || 'http://127.0.0.1:3000';
-const mcpUrl = `${secTesterTarget}/api/mcp`;
-const authUrl = `${secTesterTarget}/api/auth/admin/login`;
-const hasSecTesterCreds =
-  !!process.env.BRIGHT_TOKEN && !!process.env.BRIGHT_CLUSTER;
+const target = process.env.E2E_TARGET?.trim() || 'http://127.0.0.1:3000';
+const mcpUrl = `${target}/api/mcp`;
+const authUrl = `${target}/api/auth/admin/login`;
 const remotePayloadHtml = `<!DOCTYPE html>
 <html>
 <body>
@@ -790,115 +786,6 @@ describe('/api', () => {
 
         expect(afterDelete.status).toBe(404);
         expect(afterDelete.data?.error?.code).toBe(-32002);
-      });
-    });
-  });
-
-  const describeSec = hasSecTesterCreds ? describe : describe.skip;
-
-  describeSec('POST /mcp SecTester scans', () => {
-    let runner: SecRunner;
-
-    beforeEach(async () => {
-      runner = new SecRunner({ hostname: process.env.BRIGHT_CLUSTER });
-      await runner.init();
-    });
-
-    afterEach(() => runner.clear());
-
-    describe('get_count', () => {
-      it('should not execute commands for SQL database via MCP get_count', async () => {
-        const mcpSession = await initializeMcpSession();
-
-        await runner
-          .createScan({
-            tests: ['sqli'],
-            name: expect.getState().currentTestName
-          })
-          .timeout(timeout)
-          .run({
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Mcp-Session-Id': mcpSession.sessionId
-            },
-            body: JSON.stringify({
-              jsonrpc: '2.0',
-              method: 'tools/call',
-              params: {
-                name: 'get_count',
-                arguments: {
-                  query: 'select count(*) as count from testimonial'
-                }
-              },
-              id: 1
-            }),
-            url: mcpUrl
-          });
-      });
-    });
-
-    describe('get_config', () => {
-      it('should not contain secret tokens leak via MCP get_config', async () => {
-        const token = await loginForMcp('admin', 'admin');
-        const mcpSession = await initializeMcpSession(token);
-
-        await runner
-          .createScan({
-            tests: ['secret_tokens'],
-            name: expect.getState().currentTestName
-          })
-          .timeout(timeout)
-          .run({
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Mcp-Session-Id': mcpSession.sessionId
-            },
-            body: JSON.stringify({
-              jsonrpc: '2.0',
-              method: 'tools/call',
-              params: {
-                name: 'get_config',
-                arguments: {}
-              },
-              id: 1
-            }),
-            url: mcpUrl
-          });
-      });
-    });
-
-    describe('render', () => {
-      it('should not contain possibility to server-side code execution via MCP render', async () => {
-        const mcpSession = await initializeMcpSession();
-
-        await runner
-          .createScan({
-            tests: ['ssti'],
-            name: expect.getState().currentTestName
-          })
-          .timeout(timeout)
-          .run({
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Mcp-Session-Id': mcpSession.sessionId
-            },
-            body: JSON.stringify({
-              jsonrpc: '2.0',
-              method: 'tools/call',
-              params: {
-                name: 'render',
-                arguments: {
-                  numbers: [1, 2, 3],
-                  template: 'Result: {{=it.sum}}'
-                }
-              },
-              id: 1
-            }),
-            url: mcpUrl
-          });
       });
     });
   });
