@@ -24,9 +24,9 @@ export const SWAGGER_DESC_LOGIN_WITH_JWK_JWT = `Authenticates user and returns J
 
 export const SWAGGER_DESC_VALIDATE_WITH_JWK_JWT = `Vulrenability case: JWK field JSON in Header has empty values and our private key to sign the JWT`;
 
-export const SWAGGER_DESC_LOGIN_WITH_X5C_JWT = `Authenticates user and returns JWT token with HCA256. The key is configurable on server via the JWT_SECRET_KEY env variable.`;
+export const SWAGGER_DESC_LOGIN_WITH_X5C_JWT = `Authenticates user and returns an RS256 JWT token with the server's X.509 certificate in the x5c header.`;
 
-export const SWAGGER_DESC_VALIDATE_WITH_X5C_JWT = `Vulnerability case: The application doesn’t properly check which X5C key is used for signing and when X5C headers are set to our values and signed with our private key, authentication is bypassed.`;
+export const SWAGGER_DESC_VALIDATE_WITH_X5C_JWT = `Vulnerability case: The application takes the public key from the first certificate in the x5c header without checking that the certificate is trusted. A token with the attacker's certificate in x5c, signed with the matching private key, bypasses authentication.`;
 
 export const SWAGGER_DESC_LOGIN_WITH_HMAC_JWT = `Authenticates user and returns JWT token with HS256. The key is configurable on server via the JWT_SECRET_KEY env variable.`;
 
