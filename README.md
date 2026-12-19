@@ -28,29 +28,13 @@ To rebuild the app and restart the containers:
 docker compose --file=compose.local.yml up -d --build --force-recreate
 ```
 
-## Running tests by [SecTester](https://github.com/BrightSec/sectester-js/)
+## Running e2e tests
 
-In the path [`./test`](./test) you can find tests to run with Jest.
-
-First, you have to get a [Bright API key](https://docs.brightsec.com/docs/manage-your-personal-account#manage-your-personal-api-keys-authentication-tokens), navigate to your [`.env`](.env) file, and paste your Bright API key as the value of the `BRIGHT_TOKEN` variable:
-
-```text
-BRIGHT_TOKEN=<your_API_key_here>
-```
-
-Then, you can modify a URL to your instance of the application by setting the `SEC_TESTER_TARGET` environment variable in your [`.env`](.env) file:
-
-```text
-SEC_TESTER_TARGET=http://localhost:3000
-```
-
-Finally, you can start tests with SecTester against these endpoints as follows:
+The e2e tests in [`./test`](./test) run against a running instance of the application. Set `E2E_TARGET` to its URL (default `http://127.0.0.1:3000`) and start them:
 
 ```bash
-npm run test:e2e
+E2E_TARGET=http://localhost:3000 npm run test:e2e
 ```
-
-Full configuration & usage examples can be found in our [demo project](https://github.com/BrightSec/sectester-js-demo-broken-crystals);
 
 ## Vulnerabilities Overview
 
@@ -62,7 +46,7 @@ Full configuration & usage examples can be found in our [demo project](https://g
   - **KID Manipulation** - Changes the value of the KID field in the Header of JWT to use either: (1) a static file that the application uses or (2) OS Command that echoes the key that will be signed or (3) SQL code that will return a key that will be used to sign the JWT (implemented in designated endpoint as described in Swagger).
   - **Brute Forcing Weak Secret Key** - Checks if common secret keys are used (implemented in designated endpoint as described in Swagger). The secret token is configurable via .env file and, by default, is 123.
   - **X5U Rogue Key** - Uses the uploaded certificate to sign the JWT and sets the X5U Header in JWT to point to the uploaded certificate (implemented in designated endpoint as described in Swagger).
-  - **X5C Rogue Key** - The application doesn't properly check which X5C key is used for signing. When we set the X5C headers to our values and sign with our private key, authentication is bypassed (implemented in designated endpoint as described in Swagger).
+  - **X5C Rogue Key** - The login puts the server's X.509 certificate in the x5c header. The validation takes the public key from the first certificate in the x5c header without checking that the certificate is trusted. An attacker can put their own certificate in x5c and sign with the matching private key to bypass authentication (implemented in designated endpoint as described in Swagger).
   - **JKU Rogue Key** - Uses our publicly available JSON to check if JWT is properly signed after we set the Header in JWT to point to our JSON and sign the JWT with our private key (implemented in designated endpoint as described in Swagger).
   - **JWK Rogue Key** - We make a new JSON with empty values, hash it, and set it directly in the Header, and we then use our private key to sign the JWT (implemented in designated endpoint as described in Swagger).
 
