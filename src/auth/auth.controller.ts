@@ -13,7 +13,7 @@ import {
   UnauthorizedException,
   UseGuards
 } from '@nestjs/common';
-import { createHash, randomBytes } from 'crypto';
+import { createHash, generateKeySync } from 'crypto';
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
@@ -215,7 +215,9 @@ export class AuthController {
   ): Promise<string> {
     this.logger.debug('Call getCsrfToken');
 
-    const token = randomBytes(32).toString('base64').substring(0, 32);
+    const token = generateKeySync('hmac', { length: 64 })
+      .export()
+      .toString('base64');
     res.setCookie(this.CSRF_COOKIE_HEADER, token, {
       httpOnly: true,
       sameSite: 'strict'
